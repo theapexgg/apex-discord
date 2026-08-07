@@ -1,0 +1,18 @@
+{
+  "name": "apex-discordbot",
+  "version": "1.0.0",
+  "description": "APEX KitPvP Discord bot",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "deploy": "node scripts/deploy-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "dotenv": "^17.2.3"
+  }
+}
