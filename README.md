@@ -15,8 +15,8 @@ Discord bot for the APEX KitPvP network (`play.theapex.gg`). Built with [discord
 ## Setup
 
 ```bash
-git clone <repo-url>
-cd apex-discordbot
+git clone https://github.com/theapexgg/apex-discord.git
+cd apex-discord
 npm install
 cp .env.example .env
 # Fill in .env — see the Environment Variables section below
