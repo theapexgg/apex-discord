@@ -1,6 +1,9 @@
 const { handleButtons } = require('../handlers/ticketHandler');
 const { handleEntry } = require('../handlers/giveawayHandler');
-const { handleModal } = require('../handlers/suggestionHandler');
+const {
+  handleSuggestModal,
+  handleSuggestButton
+} = require('../handlers/suggestionHandler');
 const { handleVerifyButton } = require('../handlers/verifyHandler');
 const { responseContent } = require('../utils/ui');
 
@@ -23,13 +26,15 @@ module.exports = {
 
     if (interaction.isModalSubmit()) {
       if (interaction.customId === 'suggest_modal') {
-        await handleModal(interaction);
+        await handleSuggestModal(interaction);
       }
     }
 
     if (interaction.isButton()) {
       if (interaction.customId.startsWith('ticket_')) {
         await handleButtons(interaction, client);
+      } else if (interaction.customId === 'suggest_open') {
+        await handleSuggestButton(interaction);
       } else if (interaction.customId === 'giveaway_enter') {
         await handleEntry(interaction);
       } else if (

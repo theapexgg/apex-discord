@@ -1,51 +1,49 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const fs = require('fs');
-const path = require('path'); // Added path for consistency
-
-const DB_FILE = path.join(__dirname, '../data/invites.json');
+const { readInviteDb, inviterEntries } = require('../utils/inviteDb');
+const { BRAND, brandFooter, responseContent } = require('../utils/ui');
 
 module.exports = {
-    data: new SlashCommandBuilder()
-        .setName('leaderboard')
-        .setDescription('View top 10 inviters'),
+  data: new SlashCommandBuilder()
+    .setName('leaderboard')
+    .setDescription('View top 10 inviters (valid invites)'),
 
-    async execute(interaction, client) {
-        await interaction.deferReply(); // Fix timeout
+  async execute(interaction, client) {
+    await interaction.deferReply();
 
-        try {
-            if (!fs.existsSync(DB_FILE)) {
-                return interaction.editReply("❌ No invite data found. Run /syncinvites first.");
-            }
+    try {
+      const db = readInviteDb();
+      const sorted = inviterEntries(db)
+        .filter((e) => e.valid > 0)
+        .sort((a, b) => b.valid - a.valid)
+        .slice(0, 10);
 
-            const inviteDb = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      if (sorted.length === 0) {
+        return interaction.editReply(
+          responseContent('ℹ️', 'No invite data yet. Joins are tracked automatically.')
+        );
+      }
 
-            const sorted = Object.entries(inviteDb)
-                .map(([id, data]) => ({ id, total: data.total + data.bonus }))
-                .sort((a, b) => b.total - a.total)
-                .slice(0, 10);
+      const lines = [];
+      for (let i = 0; i < sorted.length; i++) {
+        const user = await client.users.fetch(sorted[i].id).catch(() => null);
+        const name = user ? user.username : 'Unknown';
+        const e = sorted[i];
+        lines.push(
+          `**#${i + 1}** ${name} — **${e.valid}** valid *(${e.joins} joins / ${e.leaves} leaves)*`
+        );
+      }
 
-            let desc = '**━━━━━━━━━━━━━━━━━━━━━━━━**\n';
+      const embed = new EmbedBuilder()
+        .setColor(BRAND.colors.apex)
+        .setTitle('Invite Leaderboard')
+        .setDescription(lines.join('\n'))
+        .setFooter(brandFooter())
+        .setTimestamp();
 
-            for (let i = 0; i < sorted.length; i++) {
-                // Fetch user (can be slow, so defer is critical)
-                const user = await client.users.fetch(sorted[i].id).catch(() => null);
-                const username = user ? user.username : 'Unknown User';
-                desc += `**#${i + 1}** ${username} — **${sorted[i].total}** invites\n`;
-            }
-
-            desc += '**━━━━━━━━━━━━━━━━━━━━━━━━**';
-
-            const embed = new EmbedBuilder()
-                .setColor(0xFFD700)
-                .setTitle('🏆 Invite Leaderboard')
-                .setDescription(desc)
-                .setFooter({ text: 'The APEX • Compete for rewards' })
-                .setTimestamp();
-
-            await interaction.editReply({ embeds: [embed] });
-        } catch (error) {
-            console.error(error);
-            await interaction.editReply("❌ Error loading leaderboard.");
-        }
+      await interaction.editReply({ embeds: [embed] });
+    } catch (error) {
+      console.error(error);
+      await interaction.editReply(responseContent('❌', 'Error loading leaderboard.'));
     }
+  }
 };

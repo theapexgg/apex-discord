@@ -1,6 +1,6 @@
-# APEX KitPvP — Discord Bot
+# THE APEX — Discord Bot
 
-Discord bot for the APEX KitPvP network (`play.theapex.gg`). Built with [discord.js](https://discord.js.org/) v14.
+Discord bot for THE APEX network (`play.theapex.gg`). Built with [discord.js](https://discord.js.org/) v14.
 
 ---
 

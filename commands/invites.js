@@ -1,78 +1,93 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const fs = require('fs');
-const path = require('path');
+const {
+  readInviteDb,
+  getUserInvites,
+  validInvites,
+  getInviterFor
+} = require('../utils/inviteDb');
+const { BRAND, brandFooter } = require('../utils/ui');
 
-const DB_FILE = path.join(__dirname, '../data/invites.json');
+const TIERS = [
+  { invites: 5, reward: '3× Kill Crate keys' },
+  { invites: 10, reward: '1× Premium crate key' },
+  { invites: 25, reward: 'Vanguard rank (7 days)' },
+  { invites: 35, reward: 'Vanguard rank (map)' },
+  { invites: 50, reward: 'Serpent rank (map)' }
+];
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('invites')
-    .setDescription('Check invite rewards progress')
-    .addUserOption(opt => opt.setName('user').setDescription('Check another user')),
+    .setDescription('Check invite stats and reward progress')
+    .addUserOption((opt) => opt.setName('user').setDescription('Check another user')),
 
   async execute(interaction) {
     await interaction.deferReply();
 
     try {
-      const dataDir = path.dirname(DB_FILE);
-      if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+      const db = readInviteDb();
+      const user = interaction.options.getUser('user') || interaction.user;
+      const data = getUserInvites(db, user.id);
+      const valid = validInvites(data);
 
-      let inviteDb = {};
-      if (fs.existsSync(DB_FILE)) {
-        inviteDb = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      const unlocked = TIERS.filter((t) => valid >= t.invites);
+      const next = TIERS.find((t) => valid < t.invites);
+      const remaining = next ? next.invites - valid : 0;
+
+      const invitedBy = getInviterFor(db, user.id);
+      let invitedByLine = '*Unknown / vanity / unretracked*';
+      if (invitedBy?.inviterId) {
+        invitedByLine = `<@${invitedBy.inviterId}>`;
+        if (invitedBy.leftAt) invitedByLine += ' *(left after join)*';
       }
 
-      const user = interaction.options.getUser('user') || interaction.user;
-      const data = inviteDb[user.id] || { total: 0, bonus: 0 };
-      const total = data.total + data.bonus;
-
-      // Updated tiers with your new rewards
-      const tiers = [
-        { invites: 5, reward: '🗝️ KILL CRATE KEY (3x)' },
-        { invites: 10, reward: '❄️ WINTER CRATE KEY (1x)' },
-        { invites: 25, reward: '⚔️ VANGUARD RANK (7 days)' },
-        { invites: 35, reward: '⚔️ VANGUARD RANK (Season)' },
-        { invites: 50, reward: '🐍 SERPENT RANK (Season)' }
-      ];
-
-      const unlockedTiers = tiers.filter(t => total >= t.invites);
-      const nextTier = tiers.find(t => total < t.invites);
-      const remaining = nextTier ? nextTier.invites - total : 0;
-
       const embed = new EmbedBuilder()
-        .setColor(0xeaaa00) // Archon Gold
+        .setColor(BRAND.colors.apex)
         .setAuthor({
-          name: `${user.username}'s Invite Rewards`,
-          iconURL: user.displayAvatarURL()
+          name: `${user.username} — invites`,
+          iconURL: user.displayAvatarURL({ size: 128 })
         })
         .addFields(
           {
-            name: 'INVITE TOTALS',
-            value: `**${total} Total Invites**\n`,
+            name: 'Stats',
+            value: [
+              `**${valid}** valid invites`,
+              `**${data.joins}** joins · **${data.leaves}** leaves`,
+              data.bonus ? `**${data.bonus}** bonus` : null,
+              '_Leaves reduce valid invites._'
+            ]
+              .filter(Boolean)
+              .join('\n'),
             inline: true
           },
           {
-            name: '🏆 UNLOCKED REWARDS',
-            value: unlockedTiers.length > 0
-              ? unlockedTiers.map(t => `✅ **${t.invites}** → ${t.reward}`).join('\n')
-              : '*No rewards unlocked yet*',
+            name: 'Invited by',
+            value: invitedByLine,
+            inline: true
+          },
+          {
+            name: 'Unlocked',
+            value:
+              unlocked.length > 0
+                ? unlocked.map((t) => `✅ **${t.invites}** — ${t.reward}`).join('\n')
+                : '*None yet*',
             inline: false
           },
           {
-            name: '🎯 NEXT MILESTONE',
-            value: remaining > 0
-              ? `**${nextTier.invites}** → ${nextTier.reward}\n\`${remaining} invites remaining\``
-              : '**MAXED OUT!**',
-            inline: true
+            name: 'Next',
+            value: next
+              ? `**${next.invites}** — ${next.reward}\n\`${remaining} valid invite${remaining === 1 ? '' : 's'} to go\``
+              : '**All milestones unlocked**',
+            inline: false
           }
         )
-        .setFooter({ text: 'The APEX • Season 1 Invite Rewards | /syncinvites to refresh' })
+        .setFooter(brandFooter())
         .setTimestamp();
 
       await interaction.editReply({ embeds: [embed] });
     } catch (error) {
       console.error(error);
-      await interaction.editReply("❌ Error loading invites. Run `/syncinvites` first.");
+      await interaction.editReply('❌ Could not load invites. Try `/syncinvites` first.');
     }
   }
 };

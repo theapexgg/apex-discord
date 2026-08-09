@@ -6,6 +6,7 @@ const {
   PermissionFlagsBits
 } = require('discord.js');
 const { readVerifyDb, writeVerifyDb, getByDiscordId } = require('../utils/verifyDb');
+const { BRAND, brandFooter } = require('../utils/ui');
 
 const VERIFIED_ROLE_ID = process.env.VERIFIED_ROLE_ID;
 const VERIFY_STAFF_CHANNEL_ID = process.env.VERIFY_STAFF_CHANNEL_ID;
@@ -69,7 +70,7 @@ async function startStaffFlow(interaction, ign, db) {
       { name: 'IGN', value: `\`${ign}\``, inline: true },
       { name: 'Submitted', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true }
     )
-    .setFooter({ text: 'APEX Network • Verification' })
+    .setFooter(brandFooter())
     .setTimestamp();
 
   const row = new ActionRowBuilder().addComponents(
@@ -200,7 +201,7 @@ async function handleVerifyStatus(interaction) {
       { name: 'IGN', value: `\`${record.ign}\``, inline: true },
       { name: 'Status', value: statusLabel, inline: true }
     )
-    .setFooter({ text: 'APEX Network • Verification' });
+    .setFooter(brandFooter());
 
   if (record.linkedAt) {
     embed.addFields({

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { BRAND, brandFooter } = require('../utils/ui');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -24,10 +25,10 @@ module.exports = {
     const description = options.map((opt, i) => `${emojis[i]} ${opt}`).join('\n');
 
     const embed = new EmbedBuilder()
-      .setColor(0xf6c453)
-      .setTitle(`📊 ${question}`)
+      .setColor(BRAND.colors.apex)
+      .setTitle(question)
       .setDescription(description)
-      .setFooter({ text: 'React to vote' })
+      .setFooter(brandFooter())
       .setTimestamp();
 
     const msg = await interaction.channel.send({ embeds: [embed] });

@@ -8,34 +8,37 @@ module.exports = {
 
   async execute(interaction) {
     const embed = createBaseEmbed({
-      title: 'APEX Command Hub',
-      description: 'Use these commands to play, get support, and manage the server.'
+      title: 'Command Hub',
+      description: 'Player tools and staff commands for THE APEX.'
     }).addFields(
       {
         name: 'Player',
         value: [
-          '`/onboarding` — Quick-start guide for new players',
-          '`/suggest` — Submit a server improvement idea',
-          '`/invites` — Check your invite reward progress',
-          '`/leaderboard` — View the top 10 invite rankings',
-          '`/verify start <ign>` — Link your Minecraft account to Discord',
-          '`/verify status` — Check your verification status'
+          '`/onboarding` — Quick-start guide',
+          '`/suggest` — Submit a public improvement idea',
+          '`/invites` — Invite stats & rewards',
+          '`/whoinvited` — See who invited someone',
+          '`/leaderboard` — Top inviters',
+          '`/verify start <ign>` — Link Minecraft to Discord',
+          '`/verify status` — Check verification'
         ].join('\n'),
         inline: false
       },
       {
         name: 'Staff / Admin',
         value: [
-          '`/announce` — Post a branded server announcement',
-          '`/rules` — Post server rules embeds to #rules',
-          '`/changelog` — Publish patch notes via a modal',
-          '`/poll` — Create a reaction poll',
-          '`/tickets` — Post the support ticket panel',
-          '`/giveaway` — Start a giveaway',
-          '`/reroll` — Reroll a giveaway winner by message ID',
-          '`/addinvites` — Manually add bonus invites to a user',
-          '`/syncinvites` — Recalculate invite totals from Discord',
-          '`/verify unlink` — Remove a user\'s IGN verification'
+          '`/announce` — Server announcement',
+          '`/rules` — Post rules embed (#rules)',
+          '`/helppanel` — Post help/support info (#help)',
+          '`/suggestpanel` — Post suggestions panel (Submit button)',
+          '`/changelog` — Publish patch notes',
+          '`/poll` — Reaction poll',
+          '`/tickets` — Post support ticket panel',
+          '`/giveaway` / `/reroll` — Giveaways',
+          '`/addinvites` — Bonus invites (+/−)',
+          '`/clearinvites` — Clear user or all invite data',
+          '`/syncinvites` — Recalc joins from Discord invites',
+          '`/verify unlink` — Remove a verification'
         ].join('\n'),
         inline: false
       }

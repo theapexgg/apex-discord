@@ -16,7 +16,7 @@ async function log(guild, msg) {
 }
 
 /**
- * Creates professional network-style giveaway embed (Archon/InvadedLands/MMC/CavePvP)
+ * Creates a branded giveaway embed
  * Clean, emoji-free, footer-free design with inline fields
  */
 function giveawayEmbed(prize, endsAt, winners, requirements, entries = 0) {

@@ -1,18 +1,24 @@
 const {
   SlashCommandBuilder,
   PermissionFlagsBits,
-  ChannelType
+  ChannelType,
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
 } = require('discord.js');
-const { responseContent } = require('../utils/ui');
-const { buildRulesEmbeds } = require('../utils/rulesContent');
+const { BRAND, brandFooter, responseContent } = require('../utils/ui');
+
+const DEFAULT_RULES_CHANNEL = '1514344631230533692';
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('rules')
-    .setDescription('Post the server rules embeds')
-    .addChannelOption(opt =>
-      opt.setName('channel')
-        .setDescription('Channel to post in (defaults to RULES_CHANNEL_ID)')
+    .setDescription('Post the rules embed (link to theapex.gg/rules)')
+    .addChannelOption((opt) =>
+      opt
+        .setName('channel')
+        .setDescription('Channel to post in')
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
         .setRequired(false)
     )
@@ -22,10 +28,9 @@ module.exports = {
     await interaction.deferReply({ ephemeral: true });
 
     let target = interaction.options.getChannel('channel');
-    if (!target && process.env.RULES_CHANNEL_ID) {
-      target = await interaction.guild.channels
-        .fetch(process.env.RULES_CHANNEL_ID.trim())
-        .catch(() => null);
+    const rulesChannelId = process.env.RULES_CHANNEL_ID?.trim() || DEFAULT_RULES_CHANNEL;
+    if (!target && rulesChannelId) {
+      target = await interaction.guild.channels.fetch(rulesChannelId).catch(() => null);
     }
     if (!target) target = interaction.channel;
 
@@ -35,24 +40,35 @@ module.exports = {
       );
     }
 
-    try {
-      const embeds = buildRulesEmbeds();
-      const messages = [];
+    const helpId =
+      process.env.HELP_CHANNEL_ID?.trim() ||
+      process.env.TICKET_PANEL_CHANNEL_ID?.trim() ||
+      '1450236356357001458';
 
-      // One embed per message keeps #rules readable when scrolling.
-      for (const embed of embeds) {
-        const msg = await target.send({ embeds: [embed] });
-        messages.push(msg);
-      }
+    const embed = new EmbedBuilder()
+      .setColor(BRAND.colors.apex)
+      .setTitle('Server Rules')
+      .setDescription(
+        [
+          `Play fair. Respect players and staff. **Staff decisions are final.**`,
+          '',
+          `Full rules live on our website — always up to date:`,
+          `**[theapex.gg/rules](${BRAND.rulesUrl})**`,
+          '',
+          `Questions, reports, or appeals? Head to <#${helpId}>.`
+        ].join('\n')
+      )
+      .setFooter(brandFooter())
+      .setTimestamp();
 
-      await interaction.editReply(
-        responseContent('✅', `Posted **${embeds.length}** rules sections in ${target}.`)
-      );
-    } catch (error) {
-      console.error('Rules post error:', error);
-      await interaction.editReply(
-        responseContent('❌', 'Failed to post rules. Check bot permissions in that channel.')
-      );
-    }
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setLabel('Read the rules')
+        .setStyle(ButtonStyle.Link)
+        .setURL(BRAND.rulesUrl)
+    );
+
+    await target.send({ embeds: [embed], components: [row] });
+    await interaction.editReply(responseContent('✅', `Rules embed posted in ${target}.`));
   }
 };
