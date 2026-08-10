@@ -8,7 +8,7 @@ const {
   EmbedBuilder,
   ChannelType
 } = require('discord.js');
-const { BRAND, brandFooter, createBaseEmbed, responseContent } = require('../utils/ui');
+const { BRAND, brandFooter, responseContent } = require('../utils/ui');
 
 const SUGGESTION_CHANNEL_ID = () => process.env.SUGGESTION_CHANNEL_ID?.trim();
 
@@ -41,24 +41,24 @@ function buildSuggestModal() {
 }
 
 function buildSuggestPanelEmbed() {
-  return createBaseEmbed({
-    title: 'Suggestions',
-    description: [
-      'Have an idea that would improve **THE APEX**?',
-      'Submit it below — the community votes with reactions.',
-      '',
-      '**Tips for a strong suggestion**',
-      '• Clear title and concrete details',
-      '• Explain the benefit to players',
-      '• One idea per submission',
-      '',
-      'Private / staff-only ideas belong in a **Feature Request** ticket instead.'
-    ].join('\n')
-  }).addFields({
-    name: 'How voting works',
-    value: '👍 support · 👎 oppose — staff review popular ideas.',
-    inline: false
-  });
+  return new EmbedBuilder()
+    .setColor(BRAND.colors.apex)
+    .setTitle('Suggestions')
+    .setDescription(
+      [
+        'Have an idea that you think would suit the network?',
+        'Submit it here and share it with others.',
+        '',
+        '**Tips for a strong suggestion**',
+        '• Clear title and concrete details',
+        '• Explain the benefit to players',
+        '• One idea per submission',
+        '',
+        'Private / staff-only ideas → **Feature Request** ticket instead.',
+        '',
+        'Voting: 👍 support · 👎 oppose'
+      ].join('\n')
+    );
 }
 
 function buildSuggestPanelRow() {

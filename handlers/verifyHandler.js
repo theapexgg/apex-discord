@@ -159,6 +159,12 @@ function pollForConfirmation(discordId, guild, interaction) {
       writeVerifyDb(db);
 
       await grantVerifiedRole(guild, discordId, result.ign);
+      const { syncWebsiteAccount } = require('../services/websiteSync');
+      await syncWebsiteAccount({
+        discordId,
+        uuid: result.minecraftUuid,
+        ign: result.ign
+      });
 
       interaction.followUp({
         content: `✅ Successfully verified as **${result.ign}**! Your Verified role has been granted.`,
@@ -277,6 +283,16 @@ async function handleVerifyButton(interaction) {
     writeVerifyDb(db);
 
     await grantVerifiedRole(guild, targetDiscordId, record.ign);
+    const { syncWebsiteAccount } = require('../services/websiteSync');
+    // Staff flow may not have UUID yet — API resolves by IGN if uuid missing on next migrate;
+    // attempt sync when we can look up later. Prefer IGN-only upsert via empty uuid skip.
+    if (record.minecraftUuid) {
+      await syncWebsiteAccount({
+        discordId: targetDiscordId,
+        uuid: record.minecraftUuid,
+        ign: record.ign
+      });
+    }
 
     await interaction.message.edit({
       embeds: [

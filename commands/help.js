@@ -30,6 +30,7 @@ module.exports = {
           '`/announce` — Server announcement',
           '`/rules` — Post rules embed (#rules)',
           '`/helppanel` — Post help/support info (#help)',
+          '`/inviterewards` — DM yourself the Invite Rewards embed',
           '`/suggestpanel` — Post suggestions panel (Submit button)',
           '`/changelog` — Publish patch notes',
           '`/poll` — Reaction poll',

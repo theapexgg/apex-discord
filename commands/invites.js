@@ -5,15 +5,8 @@ const {
   validInvites,
   getInviterFor
 } = require('../utils/inviteDb');
+const { TIERS } = require('../utils/inviteRewards');
 const { BRAND, brandFooter } = require('../utils/ui');
-
-const TIERS = [
-  { invites: 5, reward: '3× Kill Crate keys' },
-  { invites: 10, reward: '1× Premium crate key' },
-  { invites: 25, reward: 'Vanguard rank (7 days)' },
-  { invites: 35, reward: 'Vanguard rank (map)' },
-  { invites: 50, reward: 'Serpent rank (map)' }
-];
 
 module.exports = {
   data: new SlashCommandBuilder()

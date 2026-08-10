@@ -21,7 +21,7 @@ if (!token || !clientId) {
 const commands = [];
 const commandFiles = fs.readdirSync('./commands').filter(f => f.endsWith('.js'));
 for (const file of commandFiles) {
-  const cmd = require(`./commands/${file}`);
+  const cmd = require(`../commands/${file}`);
   commands.push(cmd.data.toJSON());
 }
 
