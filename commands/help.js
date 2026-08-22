@@ -28,6 +28,7 @@ module.exports = {
         name: 'Staff / Admin',
         value: [
           '`/announce` — Server announcement',
+          '`/strike` — Post a strike notice (#strikes)',
           '`/rules` — Post rules embed (#rules)',
           '`/helppanel` — Post help/support info (#help)',
           '`/inviterewards` — DM yourself the Invite Rewards embed',
