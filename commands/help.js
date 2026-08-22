@@ -20,7 +20,9 @@ module.exports = {
           '`/whoinvited` — See who invited someone',
           '`/leaderboard` — Top inviters',
           '`/verify start <ign>` — Link Minecraft to Discord',
-          '`/verify status` — Check verification'
+          '`/verify status` — Check verification',
+          '`/ticket add` / `/ticket remove` — Add or remove someone in your ticket',
+          '`/ticket info` — Ticket details'
         ].join('\n'),
         inline: false
       },
@@ -36,6 +38,7 @@ module.exports = {
           '`/changelog` — Publish patch notes',
           '`/poll` — Reaction poll',
           '`/tickets` — Post support ticket panel',
+          '`/ticket claim` / `rename` / `close` / `transcript` — Manage a ticket',
           '`/giveaway` / `/reroll` — Giveaways',
           '`/addinvites` — Bonus invites (+/−)',
           '`/clearinvites` — Clear user or all invite data',

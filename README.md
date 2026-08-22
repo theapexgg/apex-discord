@@ -78,6 +78,9 @@ Copy `.env.example` to `.env` and fill in every value your features need. The bo
 | `/leaderboard` | View the top 10 invite leaderboard |
 | `/verify start <ign>` | Start IGN verification to link your Minecraft account |
 | `/verify status` | Check your current verification status |
+| `/ticket add` | Add a member to the current ticket |
+| `/ticket remove` | Remove a member from the current ticket |
+| `/ticket info` | Show opener, status, and participants |
 
 ### Staff / Admin
 
@@ -88,6 +91,10 @@ Copy `.env.example` to `.env` and fill in every value your features need. The bo
 | `/changelog` | Publish patch notes via a modal popup |
 | `/poll` | Create a reaction poll |
 | `/tickets` | Post the support ticket panel |
+| `/ticket claim` | Claim the current ticket |
+| `/ticket rename` | Rename the ticket channel |
+| `/ticket close` | Close the ticket (optional reason + transcript) |
+| `/ticket transcript` | Download a text transcript |
 | `/giveaway` | Start a giveaway |
 | `/reroll` | Reroll a giveaway winner by message ID |
 | `/addinvites` | Manually add bonus invites to a user |
