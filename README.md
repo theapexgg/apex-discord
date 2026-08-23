@@ -54,7 +54,7 @@ Copy `.env.example` to `.env` and fill in every value your features need. The bo
 | `WELCOME_CHANNEL_ID` | Optional | Channel for join welcome messages |
 | `GIVEAWAY_CHANNEL_ID` | Optional | Default channel where giveaway messages are posted |
 | `SUGGESTION_CHANNEL_ID` | Optional | Channel where `/suggest` posts suggestions |
-| `STRIKES_CHANNEL_ID` | Optional | Channel where `/strike` posts notices (falls back to a channel named `strikes`) |
+| `STRIKES_CHANNEL_ID` | Optional | `#strikes` channel ID for `/strike` (default `1539782929503227964`) |
 | `TICKET_STAFF_ROLE_ID` | Optional | Role that can manage tickets |
 | `TICKET_CATEGORY_ID` | Optional | Category channel under which ticket channels are created |
 | `TICKET_LOG_CHANNEL_ID` | Optional | Channel for ticket activity logs |
@@ -87,7 +87,7 @@ Copy `.env.example` to `.env` and fill in every value your features need. The bo
 | Command | Description |
 |---|---|
 | `/announce` | Post a branded server announcement |
-| `/strike` | Post a strike notice in `#strikes` |
+| `/strike` | Post a strike notice in `#strikes` (player name + team, no Discord ping) |
 | `/changelog` | Publish patch notes via a modal popup |
 | `/poll` | Create a reaction poll |
 | `/tickets` | Post the support ticket panel |
